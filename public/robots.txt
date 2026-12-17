@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /gerenciar/
+Disallow: /revelar/
+Disallow: /sorteio-concluido/
+Disallow: /api/
