@@ -238,3 +238,22 @@ REVOKE ALL ON public.draw_results FROM anon, authenticated;
 REVOKE ALL ON public.draw_restrictions FROM anon, authenticated;
 REVOKE ALL ON public.message_logs FROM anon, authenticated;
 REVOKE ALL ON FUNCTION public.execute_secret_santa_draw(uuid, text, jsonb) FROM anon, authenticated;
+
+-- Restrict public access to the draw execution function
+REVOKE ALL ON FUNCTION public.execute_secret_santa_draw(uuid, text, jsonb)
+FROM PUBLIC;
+
+-- Grant explicit permissions to the backend
+GRANT USAGE ON SCHEMA public TO service_role;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.events,
+  public.participants,
+  public.draw_results,
+  public.draw_restrictions,
+  public.message_logs
+TO service_role;
+
+GRANT EXECUTE ON FUNCTION
+  public.execute_secret_santa_draw(uuid, text, jsonb)
+TO service_role;
