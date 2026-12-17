@@ -1,243 +1,278 @@
-# Amigo Secreto
+<div align="center">
 
-Aplicação web completa, responsiva, segura e gratuita para organização e realização de sorteios de **Amigo Secreto**, sem necessidade de cadastro, autenticação ou login, com envio individual dos resultados pelo **WhatsApp**.
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:14532D,50:B91C1C,100:D4AF37&height=220&section=header&text=Amigo%20Secreto&fontSize=48&fontColor=FFFFFF&fontAlignY=38&desc=A%20surpresa%20come%C3%A7a%20com%20um%20sorteio!&descAlignY=60&descSize=18" alt="Amigo Secreto" />
 
----
+# 🎁 Amigo Secreto
 
-## Funcionalidades
+**Organize, sorteie e compartilhe a surpresa pelo WhatsApp.**
 
-- **Landing page informativa e responsiva**: apresentação das 4 etapas, benefícios, perguntas frequentes (FAQ) e transparência sobre privacidade (LGPD).
-- **Wizard em 4 etapas (`/criar`)**:
-  1. **Evento**: nome, organizador, data, horário, local, faixa de valor do presente, tema (Natal, Família, Amigos, Empresa, Escola, Ano Novo ou Personalizado) e mensagem personalizada.
-  2. **Participantes**: cadastro individual ou em lote, edição/remoção, formatação automática para números brasileiros, seleção de código internacional, validação E.164, bloqueio de telefones duplicados, alerta de nomes repetidos, inclusão do organizador e confirmação de consentimento LGPD.
-  3. **Restrições**: regras individuais ou recíprocas com validação matemática em tempo real para impedir combinações impossíveis antes do sorteio.
-  4. **Revisão e sorteio**: resumo completo e confirmação explícita do organizador.
-- **Algoritmo criptográfico no servidor**: modelado como emparelhamento perfeito em grafo bipartido (Hopcroft-Karp + caminho aumentante + `crypto.randomInt`), garantindo que todos tirem e sejam tirados exatamente uma vez, respeitando todas as restrições e sem risco de loops infinitos.
-- **Painel do organizador sem login (`/gerenciar/[token]`)**: protegido por token de 256 bits armazenado como hash SHA-256 com pepper; acompanha status de envio/entrega/leitura, permite editar dados antes do sorteio, reenviar mensagens com falha, copiar links individuais de revelação, cancelar ou excluir permanentemente o evento. Os pares sorteados nunca são expostos ao organizador.
-- **Página individual confidencial (`/revelar/[token]`)**: caixa de presente animada, confetes na abertura e exibição exclusiva do amigo secreto sorteado + detalhes do evento.
-- **Integração oficial com WhatsApp Business Cloud API + modo manual `wa.me`**: envio oficial via templates aprovados pela Meta, webhooks com verificação HMAC-SHA256 e fallback manual transparente via `wa.me` (sem expor o nome sorteado) quando credenciais da Meta não estiverem configuradas.
+Uma plataforma web para organizar sorteios de Amigo Secreto de forma simples, prática e sem necessidade de cadastro ou login.
 
----
+[![Acessar plataforma](https://img.shields.io/badge/Acessar%20plataforma-B91C1C?style=for-the-badge&logo=vercel&logoColor=white)](https://amigo-secreto-eight-lyart-49.vercel.app/)
 
-## Tecnologias Utilizadas
+![Nuxt](https://img.shields.io/badge/Nuxt_4-00DC82?style=flat-square&logo=nuxt&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue_3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 
-- **Nuxt 4** & **Vue 3** (Composition API)
-- **TypeScript** (`strict: true`)
-- **Tailwind CSS v4**
-- **Lucide Icons** (`lucide-vue-next`)
-- **Motion for Vue** (`motion-v`) + `canvas-confetti`
-- **Supabase & PostgreSQL** (tabelas relacionais, constraints, RLS e função RPC transacional)
-- **WhatsApp Business Cloud API (Meta)**
-- **Zod** (validação frontend/backend)
-- **Vitest** (testes unitários e de integração)
-- **Playwright** (testes ponta a ponta E2E)
-- **ESLint** (`@nuxt/eslint`)
-- **Vercel** (hospedagem e cron de retenção LGPD)
+[Sobre](#-sobre-o-projeto) • [Funcionalidades](#-funcionalidades) • [Tecnologias](#-tecnologias) • [Arquitetura](#-arquitetura) • [Instalação](#-execução-local)
 
----
+</div>
 
-## Arquitetura da Aplicação
+## 📖 Sobre o projeto
 
-```text
-[ Navegador (Nuxt 4 / Vue 3 / Tailwind v4) ]
-          │
-          ▼ HTTPS + Headers de Segurança (no-referrer, noindex)
-[ Nitro Server Routes (/api/*) ]
-   ├── Validação Zod + Sanitização + Rate Limiting por IP
-   ├── Algoritmo de Emparelhamento Perfeito (crypto.randomInt + Hopcroft-Karp)
-   ├── Camada de Mensageria (WhatsApp Cloud API | Manual wa.me | Mock dev/test)
-   └── Repositório Server-Side (Service Role Key isolada no backend)
-          │
-          ▼
-[ Supabase / PostgreSQL (RLS habilitado sem acesso público) ]
-   ├── events, participants, draw_results, draw_restrictions, message_logs
-   └── RPC execute_secret_santa_draw (Lock FOR UPDATE + Idempotência)
+O Amigo Secreto nasceu da proposta de simplificar a organização de sorteios entre amigos, familiares e colegas, eliminando a necessidade de encontros presenciais, papéis e cadastros em plataformas tradicionais.
+
+A aplicação permite criar eventos personalizados, cadastrar participantes, definir restrições e realizar sorteios individuais. Os resultados são compartilhados por links exclusivos via WhatsApp, preservando a surpresa até o momento da revelação.
+
+Além da experiência do usuário, o projeto explora desafios de desenvolvimento Full Stack, integridade de dados, algoritmos de sorteio, segurança e integração com serviços externos.
+
+## ✨ Funcionalidades
+
+| Funcionalidade | Descrição |
+| --- | --- |
+| 🎄 Eventos personalizados | Nome, tema, data, local, mensagem e faixa de valor dos presentes. |
+| 👥 Participantes | Cadastro de nomes e telefones, com prevenção de duplicidades. |
+| 🚫 Restrições | Configuração de combinações que não podem ocorrer no sorteio. |
+| 🔀 Sorteio | Distribuição individual, sem autorreferência ou destinatários repetidos. |
+| 🔗 Gerenciamento | Acesso ao evento por link privado, sem login tradicional. |
+| 🎁 Revelação | Resultado individual por link exclusivo. |
+| 💬 WhatsApp | Compartilhamento manual de mensagens por links oficiais `wa.me`. |
+| 📱 Responsividade | Interface adaptada a computadores e dispositivos móveis. |
+| 🗓️ Retenção | Expiração dos eventos e configuração de limpeza periódica. |
+
+## 🎲 Como funciona
+
+1. Crie um evento de Amigo Secreto.
+2. Cadastre os participantes e seus números de WhatsApp, com autorização para contato.
+3. Configure restrições, se necessário.
+4. Realize o sorteio.
+5. Compartilhe os links individuais pelo WhatsApp.
+6. Cada participante acessa seu link para descobrir quem tirou.
+
+### Regras do sorteio
+
+- Mínimo de três participantes.
+- Nenhum participante pode tirar a si mesmo.
+- Cada participante sorteia exatamente uma pessoa.
+- Cada participante é sorteado exatamente uma vez.
+- As restrições cadastradas devem ser respeitadas.
+- Combinações impossíveis devem ser rejeitadas.
+- Um evento já sorteado não deve gerar novos resultados por reenvio ou repetição da mesma requisição.
+
+A persistência do sorteio utiliza uma função PostgreSQL transacional, com bloqueio do registro do evento, validação das combinações e controle de idempotência. Constraints de unicidade e chaves estrangeiras reforçam a integridade dos resultados no banco de dados.
+
+## 🛠 Tecnologias
+
+| Camada | Tecnologias |
+| --- | --- |
+| Framework | Nuxt 4 |
+| Interface | Vue 3, Composition API, Tailwind CSS v4 |
+| Linguagem | TypeScript (strict) |
+| Backend | Nuxt Server / Nitro |
+| Banco de dados | PostgreSQL, Supabase, Supabase JS |
+| Validação | Zod |
+| Animações | Motion for Vue, Canvas Confetti |
+| Ícones | Lucide Vue |
+| Qualidade | ESLint, TypeScript |
+| Testes | Vitest, Playwright |
+| Infraestrutura | Vercel, GitHub |
+| Mensagens | WhatsApp via `wa.me`; Cloud API prevista na configuração |
+
+## 🏗 Arquitetura
+
+```mermaid
+flowchart TD
+    A[Usuário] --> B[Interface Nuxt / Vue]
+    B --> C[API do servidor Nuxt]
+    C --> D[Supabase / PostgreSQL]
+    D --> E[Função transacional de sorteio]
+    C --> F[Links individuais de revelação]
+    F --> G[WhatsApp - envio manual]
+    C -. Integração opcional .-> H[WhatsApp Business Cloud API]
 ```
 
----
-
-## Estrutura de Pastas
+### Estrutura do projeto
 
 ```text
 amigo-secreto/
-├── app/
-│   ├── assets/css/main.css          # Tokens Tailwind v4 e prefers-reduced-motion
-│   ├── components/
-│   │   ├── ui/                      # Navbar, Footer, Toast, Modal, Stepper, GiftIllustration
-│   │   └── wizard/                  # Etapas 1 a 4 da criação do evento
-│   ├── composables/                 # useToast, useConfetti, useReducedMotion
-│   ├── pages/
-│   │   ├── index.vue                # Landing page
-│   │   ├── criar.vue                # Wizard de criação e sorteio
-│   │   ├── sorteio-concluido/[token].vue
-│   │   ├── gerenciar/[token].vue    # Painel do organizador sem login
-│   │   ├── revelar/[token].vue      # Página individual de revelação
-│   │   ├── privacidade.vue          # Política de Privacidade (LGPD)
-│   │   └── termos.vue               # Termos de Uso
-│   ├── app.vue
-│   └── error.vue
-├── server/
-│   ├── api/                         # Endpoints REST e webhooks
-│   ├── services/                    # Regras de negócio e orquestração
-│   ├── utils/                       # Algoritmo, criptografia, rate-limit, repositório
-│   └── whatsapp/                    # Cloud API, modo manual wa.me, mock e fila
-├── shared/
-│   ├── schemas/                     # Schemas Zod compartilhados
-│   ├── types/                       # Interfaces e tipos de domínio
-│   └── utils/                       # Formatação e normalização E.164
-├── supabase/migrations/             # Migrations SQL + RLS + RPC atômica
-├── tests/
-│   ├── unit/                        # Testes de algoritmo, telefones e Zod
-│   ├── integration/                 # Testes de ciclo de vida, concorrência e falhas
-│   └── e2e/                         # Testes Playwright ponta a ponta
-├── .env.example
-├── nuxt.config.ts
-├── playwright.config.ts
-├── vercel.json
-└── vitest.config.ts
+├── app/                     # Interface da aplicação
+├── public/                  # Recursos públicos
+├── server/                  # Backend e endpoints
+├── shared/                  # Código compartilhado
+├── supabase/
+│   └── migrations/          # Schema e funções PostgreSQL
+├── tests/                   # Testes automatizados
+├── .env.example             # Modelo de configuração
+├── nuxt.config.ts           # Configuração do Nuxt
+├── package.json              # Dependências e scripts
+├── playwright.config.ts     # Testes E2E
+├── vitest.config.ts         # Testes unitários
+└── vercel.json              # Configuração de deploy
 ```
 
----
+### Modelo de dados
 
-## Instalação Local
+| Tabela | Responsabilidade |
+| --- | --- |
+| `events` | Informações e estado dos eventos |
+| `participants` | Participantes, contatos e tokens de revelação |
+| `draw_results` | Associações entre participantes e sorteados |
+| `draw_restrictions` | Combinações proibidas |
+| `message_logs` | Registro e acompanhamento de mensagens |
 
-1. **Pré-requisitos**: Node.js `>= 22.21` (recomendado Node 22 LTS ou 24 LTS) e npm 10+.
-2. **Instalar dependências**:
-   ```bash
-   npm install
-   ```
-3. **Configurar variáveis de ambiente**:
-   ```bash
-   cp .env.example .env
-   ```
-   Preencha as variáveis conforme as seções abaixo.
-4. **Iniciar servidor de desenvolvimento**:
-   ```bash
-   npm run dev
-   ```
-   Acesse `http://localhost:3000`.
+## 🔐 Segurança e privacidade
 
----
+O projeto foi estruturado considerando a proteção dos dados pessoais e a confidencialidade dos sorteios:
 
-## Configuração das Variáveis de Ambiente
+- Row Level Security (RLS) nas tabelas do Supabase.
+- Credenciais privilegiadas mantidas no backend.
+- Tokens de gerenciamento e revelação armazenados como hashes, com suporte à criptografia de tokens de revelação.
+- Restrições de integridade e unicidade no PostgreSQL.
+- Controle transacional e idempotência do sorteio.
+- Cabeçalhos de privacidade e prevenção de cache nas rotas privadas.
+- Configuração de retenção de dados de 90 dias por padrão.
+- Consentimento para recebimento de mensagens pelo WhatsApp.
 
-Consulte `.env.example` para a lista completa:
+Os links privados devem ser compartilhados somente com seus respectivos destinatários. A posse de um link pode conceder acesso ao evento ou ao resultado correspondente. Essas medidas não substituem uma auditoria de segurança ou uma avaliação de conformidade com a LGPD.
 
-| Variável | Obrigatória | Descrição |
-| --- | --- | --- |
-| `NUXT_PUBLIC_APP_URL` | Sim (prod) | URL pública da aplicação (ex.: `https://seu-amigo-secreto.vercel.app`) |
-| `SUPABASE_URL` | Sim | URL do projeto Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Sim | Chave `service_role` (exclusiva do backend) |
-| `TOKEN_PEPPER` | Sim (prod) | Segredo aleatório de 64 chars hex para hash dos tokens |
-| `APP_ENCRYPTION_KEY` | Sim (prod) | Chave AES-256 de 64 chars hex |
-| `WHATSAPP_PROVIDER` | Não | `auto` (padrão), `cloud`, `manual` ou `mock` (proibido em produção) |
-| `WHATSAPP_ACCESS_TOKEN` | Opcional | Token permanente da Meta WhatsApp Business Cloud API |
-| `WHATSAPP_PHONE_NUMBER_ID` | Opcional | ID do número remetente na Meta |
-| `WHATSAPP_BUSINESS_ACCOUNT_ID` | Opcional | ID da conta WhatsApp Business |
-| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | Opcional | Token secreto para validação inicial do webhook |
-| `WHATSAPP_APP_SECRET` | Opcional | App Secret da Meta para validar assinatura `X-Hub-Signature-256` |
-| `WHATSAPP_TEMPLATE_NAME` | Opcional | Nome do template aprovado (padrão: `amigo_secreto_resultado`) |
-| `MAX_PARTICIPANTS_PER_EVENT` | Não | Limite operacional por evento (padrão: `200`) |
-| `EVENT_RETENTION_DAYS` | Não | Dias de retenção LGPD antes da expiração (padrão: `90`) |
-| `CRON_SECRET` | Sim (prod) | Token Bearer para proteger `/api/cron/cleanup` |
+## 💬 Integração com WhatsApp
 
-> **Observação:** Sem `WHATSAPP_ACCESS_TOKEN` e `WHATSAPP_PHONE_NUMBER_ID`, a aplicação ativa automaticamente o **modo manual oficial via `wa.me`**, onde o organizador dispara o link individual sem expor o nome sorteado na prévia e confirma cada envio manualmente.
+A aplicação prevê os seguintes modos de envio:
 
----
+| Modo | Comportamento |
+| --- | --- |
+| `manual` | Compartilhamento por `wa.me`, com confirmação de envio pelo organizador. |
+| `cloud` | Integração com a API oficial da Meta, mediante configuração e aprovação aplicáveis. |
+| `auto` | Seleção automática do provedor conforme as credenciais disponíveis. |
+| `mock` | Simulação para desenvolvimento e testes. |
 
-## Configuração do Supabase
+**A versão publicada utiliza inicialmente o modo manual.** O envio automático depende da configuração da WhatsApp Business Cloud API, dos templates exigidos e das permissões da Meta, podendo envolver custos.
 
-1. Crie um projeto no [Supabase](https://supabase.com/).
-2. Execute a migration `supabase/migrations/202612170001_initial_schema.sql` no **SQL Editor** do Supabase (ou via Supabase CLI `supabase db push`).
-3. A migration cria:
-   - Tabelas `events`, `participants`, `draw_results`, `draw_restrictions` e `message_logs`;
-   - Constraints de unicidade (`(event_id, phone)`, `(event_id, participant_id)`, `(event_id, drawn_participant_id)`), proibição de auto-sorteio (`participant_id <> drawn_participant_id`) e exclusão em cascata;
-   - **Row Level Security (RLS)** habilitado em todas as tabelas com revogação total de acesso para `anon` e `authenticated` — todo acesso é controlado exclusivamente pelo backend;
-   - Função RPC `execute_secret_santa_draw` com trava `SELECT ... FOR UPDATE` e idempotência.
-4. Copie `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` para o seu `.env`.
+## 🚀 Execução local
 
----
+### Pré-requisitos
 
-## Configuração da WhatsApp Business Cloud API
+- Node.js compatível com o Nuxt 4.
+- npm.
+- Git.
+- Projeto no Supabase.
 
-1. Acesse o [Meta for Developers](https://developers.facebook.com/) e crie um app do tipo **Business**.
-2. Adicione o produto **WhatsApp** e vincule sua **WhatsApp Business Account (WABA)** e número de telefone verificado.
-3. Gere um **System User Access Token** permanente com permissão `whatsapp_business_messaging`.
-4. Preencha `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID` e `WHATSAPP_APP_SECRET`.
+### Instalação
 
-### Configuração do Template de Mensagem na Meta
-
-Crie no **Gerenciador do WhatsApp (Meta)** um template na categoria **Utility** (`pt_BR`) chamado `amigo_secreto_resultado` com 4 variáveis posicionais no corpo:
-
-```text
-🎁 *Você tem um Amigo Secreto!*
-
-Olá, {{1}}!
-
-O sorteio do evento *{{2}}* foi realizado! Acesse seu link exclusivo e confidencial para descobrir quem você tirou:
-{{3}}
-
-Detalhes do evento: {{4}}
-
-Guarde esse segredo até o dia da revelação! 🎄
+```bash
+git clone https://github.com/fernandalarocca/amigo-secreto.git
+cd amigo-secreto
+npm ci
 ```
 
-- `{{1}}`: Nome do participante
-- `{{2}}`: Nome do evento
-- `{{3}}`: Link individual confidencial (`/revelar/...`)
-- `{{4}}`: Resumo dos campos opcionais preenchidos (data, local, valor e recado)
+Caso o repositório esteja privado, será necessário possuir permissão de acesso.
 
-### Configuração dos Webhooks
+Crie o arquivo `.env` a partir de `.env.example`. No PowerShell:
 
-1. No painel da Meta em **WhatsApp > Configuração > Webhook**, informe:
-   - **URL de retorno**: `https://seu-dominio.com/api/webhooks/whatsapp`
-   - **Token de verificação**: mesmo valor de `WHATSAPP_WEBHOOK_VERIFY_TOKEN`.
-2. Assine o campo **`messages`** para receber atualizações de status (`sent`, `delivered`, `read`, `failed`).
-3. Todas as requisições `POST` recebidas são validadas via assinatura HMAC-SHA256 (`X-Hub-Signature-256`) usando `WHATSAPP_APP_SECRET` e tratadas de forma idempotente.
+```powershell
+Copy-Item .env.example .env
+```
 
----
+No Linux ou macOS:
 
-## Execução dos Testes
+```bash
+cp .env.example .env
+```
 
-- **Testes unitários e de integração (Vitest)**:
-  ```bash
-  npm run test
-  ```
-- **Typecheck (TypeScript strict)**:
-  ```bash
-  npm run typecheck
-  ```
-- **Lint (ESLint)**:
-  ```bash
-  npm run lint
-  ```
-- **Testes ponta a ponta E2E (Playwright)**:
-  ```bash
-  npx playwright install chromium
-  npm run test:e2e
-  ```
+### Variáveis de ambiente
 
----
+```env
+NUXT_PUBLIC_APP_URL=http://localhost:3000
+SUPABASE_URL=https://seu-projeto.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=
+TOKEN_PEPPER=
+APP_ENCRYPTION_KEY=
+WHATSAPP_PROVIDER=manual
+MAX_PARTICIPANTS_PER_EVENT=200
+EVENT_RETENTION_DAYS=90
+CRON_SECRET=
+```
 
-## Deploy na Vercel
+Gere três segredos independentes para `TOKEN_PEPPER`, `APP_ENCRYPTION_KEY` e `CRON_SECRET`, executando o comando abaixo uma vez para cada variável:
 
-1. Conecte o repositório na [Vercel](https://vercel.com/).
-2. Configure todas as variáveis de ambiente listadas em `.env.example` nas configurações do projeto (nunca exponha `SUPABASE_SERVICE_ROLE_KEY` ou `WHATSAPP_ACCESS_TOKEN` com prefixo `NUXT_PUBLIC_`).
-3. O arquivo `vercel.json` já define headers de segurança (`Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` nas rotas com tokens) e o cron diário `/api/cron/cleanup` para expiração automática conforme a LGPD.
-4. Execute o deploy (`vercel --prod` ou via integração Git).
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
----
+Nunca versione o arquivo `.env` ou exponha as credenciais privadas no frontend. Consulte `.env.example` para as configurações opcionais do WhatsApp.
 
-## Limitações Conhecidas
+### Banco de dados
 
-- O rate limiting padrão utiliza armazenamento em memória por instância; em ambientes serverless com alta escala concorrente, recomenda-se acoplar um backend distribuído (ex.: Upstash Redis) para contagem global entre réplicas.
-- A fila de envio atual processa o lote na requisição de sorteio/reenvio com controle de concorrência e retentativas; para eventos muito acima de 200 participantes dentro dos timeouts serverless da Vercel, recomenda-se acionar um worker assíncrono dedicado.
-- No modo manual (`wa.me`), a confirmação de envio depende da ação do organizador após abrir o WhatsApp.
+1. Crie um projeto no Supabase.
+2. Acesse o SQL Editor.
+3. Execute a migration `supabase/migrations/202612170001_initial_schema.sql`.
+4. Confira as tabelas, as permissões do backend e o RLS.
+5. Configure a URL e a chave secreta no `.env`.
 
----
+### Iniciar a aplicação
 
-## Possíveis Melhorias Futuras
+```bash
+npm run dev
+```
 
-- Lista de desejos / sugestões de presente opcionais informadas por cada participante no link de revelação.
-- Fila persistente baseada em Supabase Queues / Upstash QStash para eventos corporativos com milhares de participantes.
-- Notificações de lembrete automáticas próximas à data da revelação.
+Acesse [http://localhost:3000](http://localhost:3000).
+
+## 🧪 Testes e qualidade
+
+| Comando | Finalidade |
+| --- | --- |
+| `npm run lint` | Análise estática com ESLint |
+| `npm run typecheck` | Verificação de tipos |
+| `npm run test` | Testes com Vitest |
+| `npm run test:watch` | Testes em modo contínuo |
+| `npm run test:e2e` | Testes de ponta a ponta com Playwright |
+| `npm run build` | Build de produção |
+| `npm run preview` | Visualização do build |
+
+Para executar os testes E2E, instale os navegadores do Playwright quando necessário:
+
+```bash
+npx playwright install
+```
+
+Utilize um banco de testes separado e dados fictícios. Não envie mensagens para números aleatórios.
+
+## ☁️ Deploy
+
+A aplicação está publicada na Vercel e utiliza o Supabase como banco de dados.
+
+Para publicar uma instância própria:
+
+1. Importe o repositório na Vercel.
+2. Selecione o framework Nuxt.js.
+3. Configure as variáveis de ambiente.
+4. Utilize `npm run build` para o build de produção.
+5. Configure `NUXT_PUBLIC_APP_URL` com o domínio definitivo.
+6. Realize um novo deploy após alterações nas variáveis.
+
+O arquivo `vercel.json` também prevê uma tarefa diária de limpeza de eventos expirados, cuja execução deve ser monitorada no ambiente de produção.
+
+## 📌 Próximas melhorias
+
+- [ ] Habilitar o envio automático em produção pela WhatsApp Business Cloud API.
+- [ ] Validar templates e acompanhamento de entrega das mensagens.
+- [ ] Ampliar a cobertura de testes e a revisão de segurança.
+- [ ] Adicionar capturas de tela e demonstrações ao repositório.
+
+## 👩‍💻 Autoria
+
+**Fernanda Larocca** — Desenvolvimento de Software
+
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/fernandalarocca)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fernanda-larocca/)
+[![Portfólio](https://img.shields.io/badge/Portf%C3%B3lio-7C3AED?style=for-the-badge&logo=vercel&logoColor=white)](https://portfolio-nu-steel-35.vercel.app/)
+
+<div align="center">
+
+**🎁 Mais surpresas, menos complicações.**
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:14532D,50:B91C1C,100:D4AF37&height=110&section=footer" alt="Rodapé decorativo" />
+
+</div>
